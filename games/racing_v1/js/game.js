@@ -821,7 +821,6 @@
       const outcome = trackGeometry.resolveLapCrossing({
         lapStartedAt,
         crossingTime,
-        onRoad: Math.abs(crossing.lateralOffset) <= SETTINGS.roadEdge - 0.9,
         blockedByWall,
         headingDot: forward.x * finishLineTangent.x + forward.z * finishLineTangent.z
       });
