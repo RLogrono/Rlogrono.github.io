@@ -3,8 +3,10 @@
 (() => {
   const THREE = window.THREE;
   const track = window.RALLY_TRACK;
+  const trackGeometry = window.RallyTrackGeometry;
   if (!THREE) throw new Error("No se ha cargado Three.js desde js/vendor/three.min.js.");
   if (!track) throw new Error("No se ha cargado la configuración del circuito.");
+  if (!trackGeometry) throw new Error("No se ha cargado la geometría compartida del circuito.");
 
   const viewport = document.getElementById("viewport");
   const canvas = document.getElementById("game-canvas");
@@ -53,12 +55,12 @@
     maxFrameSeconds: 0.04
   });
   const TUNING_DEFAULTS = Object.freeze({
-    maxAngle: 30,
-    highSpeedReduction: 65,
-    steeringResponse: 150,
-    wheelReturnRate: 180,
-    corneringThreshold: 50,
-    corneringDeceleration: 18
+    maxAngle: 35,
+    highSpeedReduction: 90,
+    steeringResponse: 90,
+    wheelReturnRate: 140,
+    corneringThreshold: 30,
+    corneringDeceleration: 20
   });
   const tuning = { ...TUNING_DEFAULTS };
   const tuningInputs = [...document.querySelectorAll("[data-tuning]")];
@@ -100,7 +102,6 @@
   let pixelRatio = 1;
   let state = "ready";
   let progressDistance = 0;
-  let previousProgress = 0;
   let elapsedTime = 0;
   let lapStartedAt = 0;
   let completedLaps = 0;
@@ -108,12 +109,14 @@
   let steeringAngle = 0;
   let timeOffroad = 0;
   let blockedByWall = false;
+  let finishGateArmed = false;
   let toastTimer = 0;
   let lastFrame = 0;
   let storageAvailable = true;
   let times = readTimes();
   const input = { left: false, right: false, brake: false };
   const carPosition = new THREE.Vector3();
+  const previousCarPosition = new THREE.Vector3();
   const cameraTarget = new THREE.Vector3();
   const desiredCameraPosition = new THREE.Vector3();
   const cameraAim = new THREE.PerspectiveCamera();
@@ -121,18 +124,11 @@
   const trackPoint = new THREE.Vector3();
   const lookAtPoint = new THREE.Vector3();
 
-  function makeSamples() {
-    const scale = track.courseScale || 1;
-    const points = track.points.map(([x, z]) => new THREE.Vector3(x * scale, 0, z * scale));
-    const curve = new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.5);
-    trackLength = curve.getLength();
-    const count = Math.max(100, Math.ceil(trackLength / SETTINGS.sampleStep));
-    samples = curve.getSpacedPoints(count).slice(0, count);
-    return curve;
-  }
-
-  const curve = makeSamples();
-  const spacing = trackLength / samples.length;
+  const geometry = trackGeometry.createTrackGeometry(track, THREE, SETTINGS.sampleStep);
+  const curve = geometry.curve;
+  trackLength = geometry.trackLength;
+  samples = geometry.samples;
+  const spacing = geometry.spacing;
   const sampleIndex = distance => {
     const wrapped = ((distance % trackLength) + trackLength) % trackLength;
     return Math.round(wrapped / spacing) % samples.length;
@@ -145,6 +141,8 @@
     const tangent = curve.getTangentAt((((distance % trackLength) + trackLength) % trackLength) / trackLength);
     return target.set(tangent.x, tangent.y, tangent.z).normalize();
   };
+  const finishLinePoint = pointAt(0);
+  const finishLineTangent = tangentAt(0);
   function makeNoiseTexture(base, seed, size = 256) {
     const textureCanvas = document.createElement("canvas");
     textureCanvas.width = size;
@@ -295,17 +293,19 @@
     const shoulderMaterial = new THREE.MeshStandardMaterial({ map: earth, roughness: 1 });
     const roadMaterial = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.94, metalness: 0.02 });
     const edgeMaterial = new THREE.MeshStandardMaterial({ color: "#e5ddc2", roughness: 0.9 });
+    const edgeLineWidth = 0.18;
+    const shoulderWidth = 4.6;
     const guardrailMaterial = new THREE.MeshStandardMaterial({
       color: "#c5c6b8",
       roughness: 0.46,
       metalness: 0.72,
       side: THREE.DoubleSide
     });
-    addRibbon(SETTINGS.roadEdge + 0.18, SETTINGS.roadEdge + 4.6, shoulderMaterial, 18);
-    addRibbon(-SETTINGS.roadEdge - 4.6, -SETTINGS.roadEdge - 0.18, shoulderMaterial, 18);
+    addRibbon(SETTINGS.roadEdge + edgeLineWidth, SETTINGS.roadEdge + shoulderWidth, shoulderMaterial, 18);
+    addRibbon(-SETTINGS.roadEdge - shoulderWidth, -SETTINGS.roadEdge - edgeLineWidth, shoulderMaterial, 18);
     addRibbon(-SETTINGS.roadEdge, SETTINGS.roadEdge, roadMaterial, 14);
-    addRibbon(SETTINGS.roadEdge - 0.17, SETTINGS.roadEdge + 0.04, edgeMaterial, 10);
-    addRibbon(-SETTINGS.roadEdge - 0.04, -SETTINGS.roadEdge + 0.17, edgeMaterial, 10);
+    addRibbon(SETTINGS.roadEdge, SETTINGS.roadEdge + edgeLineWidth, edgeMaterial, 10);
+    addRibbon(-SETTINGS.roadEdge - edgeLineWidth, -SETTINGS.roadEdge, edgeMaterial, 10);
     addGuardrail(-1, guardrailMaterial);
     addGuardrail(1, guardrailMaterial);
 
@@ -326,24 +326,73 @@
     startBar.rotation.y = Math.atan2(startTangent.x, startTangent.z);
     scene.add(startBar);
 
-    const kerbGeometry = new THREE.BoxGeometry(0.22, 0.08, 1.7);
-    const kerbRed = new THREE.MeshStandardMaterial({ color: "#b95742", roughness: 0.9 });
-    for (let distance = 7; distance < trackLength; distance += 9) {
-      const center = pointAt(distance, trackPoint);
-      const tangent = tangentAt(distance, forward);
-      const normal = new THREE.Vector3(tangent.z, 0, -tangent.x);
-      const stripe = Math.floor(distance / 9) % 2 === 0;
-      for (const side of [-1, 1]) {
-        const curb = new THREE.Mesh(kerbGeometry, stripe ? kerbRed : edgeMaterial);
-        curb.position.set(
-          center.x + normal.x * side * (SETTINGS.roadEdge - 0.12),
-          0.05,
-          center.z + normal.z * side * (SETTINGS.roadEdge - 0.12)
-        );
-        curb.rotation.y = Math.atan2(tangent.x, tangent.z);
-        curb.receiveShadow = true;
-        scene.add(curb);
-      }
+    const kerbWidth = 0.66;
+    const kerbHeight = 0.08;
+    const kerbRed = new THREE.MeshStandardMaterial({ color: "#b95742", roughness: 0.9, side: THREE.DoubleSide });
+    const kerbLight = new THREE.MeshStandardMaterial({ color: "#e5ddc2", roughness: 0.9, side: THREE.DoubleSide });
+    const curbSegments = trackGeometry.findCornerCurbSegments(
+      samples,
+      trackLength,
+      spacing,
+      distance => tangentAt(distance),
+      { curbWidth: kerbWidth, taperLength: 2 }
+    );
+    const curbPositions = [];
+    const curbIndices = [];
+    const curbGeometry = new THREE.BufferGeometry();
+
+    curbSegments.forEach(({ index, side, startWidth, endWidth }) => {
+      const nextIndex = (index + 1) % samples.length;
+      const start = samples[index];
+      const end = samples[nextIndex];
+      const startTangent = curve.getTangentAt(index / samples.length);
+      const endTangent = curve.getTangentAt(nextIndex / samples.length);
+      const startNormalX = startTangent.z * side;
+      const startNormalZ = -startTangent.x * side;
+      const endNormalX = endTangent.z * side;
+      const endNormalZ = -endTangent.x * side;
+      const outerOffset = SETTINGS.roadEdge;
+      const innerStartOffset = SETTINGS.roadEdge - startWidth;
+      const innerEndOffset = SETTINGS.roadEdge - endWidth;
+      const base = curbPositions.length / 3;
+      const appendPoint = (center, normalX, normalZ, offset, y) => {
+        curbPositions.push(center.x + normalX * offset, y, center.z + normalZ * offset);
+      };
+
+      appendPoint(start, startNormalX, startNormalZ, outerOffset, 0.01);
+      appendPoint(start, startNormalX, startNormalZ, innerStartOffset, 0.01);
+      appendPoint(end, endNormalX, endNormalZ, outerOffset, 0.01);
+      appendPoint(end, endNormalX, endNormalZ, innerEndOffset, 0.01);
+      appendPoint(start, startNormalX, startNormalZ, outerOffset, 0.01 + kerbHeight);
+      appendPoint(start, startNormalX, startNormalZ, innerStartOffset, 0.01 + kerbHeight);
+      appendPoint(end, endNormalX, endNormalZ, outerOffset, 0.01 + kerbHeight);
+      appendPoint(end, endNormalX, endNormalZ, innerEndOffset, 0.01 + kerbHeight);
+
+      const groupStart = curbIndices.length;
+      curbIndices.push(
+        base + 4, base + 6, base + 5,
+        base + 5, base + 6, base + 7,
+        base, base + 2, base + 4,
+        base + 2, base + 6, base + 4,
+        base + 1, base + 5, base + 3,
+        base + 3, base + 5, base + 7,
+        base, base + 4, base + 1,
+        base + 1, base + 4, base + 5,
+        base + 2, base + 3, base + 6,
+        base + 3, base + 7, base + 6
+      );
+      const stripeIndex = index % 2 === 0 ? 0 : 1;
+      curbGeometry.addGroup(groupStart, curbIndices.length - groupStart, stripeIndex);
+    });
+
+    if (curbIndices.length) {
+      curbGeometry.setAttribute("position", new THREE.Float32BufferAttribute(curbPositions, 3));
+      curbGeometry.setIndex(curbIndices);
+      curbGeometry.computeVertexNormals();
+      const curbs = new THREE.Mesh(curbGeometry, [kerbRed, kerbLight]);
+      curbs.castShadow = true;
+      curbs.receiveShadow = true;
+      scene.add(curbs);
     }
   }
 
@@ -487,10 +536,11 @@
     car.position.set(carPosition.x, 0, carPosition.z);
     car.rotation.y = Math.atan2(forward.x, forward.z);
     progressDistance = 0;
-    previousProgress = 0;
+    previousCarPosition.copy(car.position);
     steeringAngle = 0;
     timeOffroad = 0;
     blockedByWall = false;
+    finishGateArmed = false;
     speed = 0;
     camera.position.set(car.position.x - forward.x * SETTINGS.cameraBehind, SETTINGS.cameraHeight, car.position.z - forward.z * SETTINGS.cameraBehind);
     updateCamera(1);
@@ -579,11 +629,12 @@
     ui.status.classList.toggle("offroad", offroad);
   }
 
-  function showToast(message) {
+  function showToast(message, { warning = false, duration = 1500 } = {}) {
     ui.toast.textContent = message;
     ui.toast.classList.add("is-visible");
+    ui.toast.classList.toggle("is-warning", warning);
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => ui.toast.classList.remove("is-visible"), 1500);
+    toastTimer = window.setTimeout(() => ui.toast.classList.remove("is-visible", "is-warning"), duration);
   }
 
   function beginRun() {
@@ -636,9 +687,8 @@
     updateStatus("ETAPA COMPLETADA");
   }
 
-  function finishLap() {
-    const lapTime = elapsedTime - lapStartedAt;
-    lapStartedAt = elapsedTime;
+  function finishLap(lapTime, crossingTime) {
+    lapStartedAt = crossingTime;
     completedLaps++;
     times.push({ time: lapTime, date: new Date().toISOString() });
     times.sort((a, b) => a.time - b.time);
@@ -673,6 +723,7 @@
   function updatePhysics(dt) {
     if (state !== "running") return;
     elapsedTime += dt;
+    previousCarPosition.copy(car.position);
     const steeringInput = Number(input.left) - Number(input.right);
     const speedFraction = THREE.MathUtils.clamp(speed / SETTINGS.maxSpeed, 0, 1);
     const maxSteeringAtSpeed = tuning.maxAngle * Math.PI / 180
@@ -739,7 +790,6 @@
     const wheelRoll = speed * dt / 0.38;
     for (const wheel of rollingWheels) wheel.rotation.x -= wheelRoll;
 
-    previousProgress = progressDistance;
     const expected = progressDistance + movementDistance;
     const wallCenter = pointAt(expected, trackPoint);
     const wallTangent = tangentAt(expected, cameraTarget);
@@ -758,9 +808,31 @@
 
     const updatedProgress = findProgress(car.position, expected, Math.max(7, speed * dt + 5));
     progressDistance = Math.max(progressDistance - 1.5, Math.min(expected + 2, updatedProgress));
-    const crossing = Math.floor(progressDistance / trackLength) > Math.floor(previousProgress / trackLength);
-    const facingAlongTrack = forward.x * wallTangent.x + forward.z * wallTangent.z > 0.5;
-    if (crossing && !offroad && !blockedByWall && facingAlongTrack) finishLap();
+    const crossing = trackGeometry.findForwardGateCrossing(
+      previousCarPosition,
+      car.position,
+      finishLinePoint,
+      finishLineTangent,
+      collisionLimit
+    );
+    if (crossing && finishGateArmed) {
+      finishGateArmed = false;
+      const crossingTime = elapsedTime - dt + dt * crossing.fraction;
+      const outcome = trackGeometry.resolveLapCrossing({
+        lapStartedAt,
+        crossingTime,
+        onRoad: Math.abs(crossing.lateralOffset) <= SETTINGS.roadEdge - 0.9,
+        blockedByWall,
+        headingDot: forward.x * finishLineTangent.x + forward.z * finishLineTangent.z
+      });
+      lapStartedAt = outcome.nextLapStartedAt;
+      if (outcome.valid) finishLap(outcome.lapTime, crossingTime);
+      else showToast(outcome.warning, { warning: true, duration: 5000 });
+    } else if (!finishGateArmed) {
+      const distanceFromFinishLine = (car.position.x - finishLinePoint.x) * finishLineTangent.x
+        + (car.position.z - finishLinePoint.z) * finishLineTangent.z;
+      if (distanceFromFinishLine > 2) finishGateArmed = true;
+    }
     if (state !== "running") return;
 
     const lapDistance = progressDistance % trackLength;

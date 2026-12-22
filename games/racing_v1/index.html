@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="js/vendor/three.min.js"></script>
   <script defer src="js/tracks/mountain-pass.js"></script>
+  <script defer src="js/track-geometry.js"></script>
   <script defer src="js/game.js"></script>
 </head>
 <body>
@@ -68,7 +69,7 @@
             <button type="button" class="control-button brake-button" data-control="brake" aria-label="Frenar"><span>FRENO</span></button>
             <button type="button" class="control-button steer-button" data-control="right" aria-label="Girar a la derecha">↷</button>
           </div>
-          <div id="toast" class="toast" aria-live="polite"></div>
+          <div id="toast" class="toast" role="status" aria-live="assertive"></div>
         </div>
 
         <div class="below-viewport">
@@ -89,6 +90,10 @@
         </div>
         <div class="leaderboard-heading"><h3>TOP 10</h3><span>MEJORES VUELTAS</span></div>
         <ol id="leaderboard" class="leaderboard" aria-label="Las diez mejores vueltas"></ol>
+        <figure class="track-map">
+          <figcaption><span>VISTA CENITAL</span><span>PISTA · PIANOS · SALIDA/META</span></figcaption>
+          <img src="assets/puerto-del-lobo.svg" alt="Mapa cenital del circuito Puerto del Lobo. El punto 1 marca la única línea de salida y meta; no hay checkpoints intermedios.">
+        </figure>
         <div class="panel-footer">
           <div class="local-save"><span class="save-icon">↳</span><span>GUARDADO EN ESTE DISPOSITIVO</span></div>
           <button id="clear-times" class="clear-button" type="button">BORRAR TIEMPOS</button>
@@ -106,33 +111,33 @@
       </div>
       <div class="tuning-grid">
         <label class="tuning-control">
-          <span class="tuning-label">Ángulo máximo a baja velocidad <output id="tuning-max-angle-value" for="tuning-max-angle">30°</output></span>
-          <input id="tuning-max-angle" data-tuning="maxAngle" type="range" min="10" max="45" step="1" value="30">
+          <span class="tuning-label">Ángulo máximo a baja velocidad <output id="tuning-max-angle-value" for="tuning-max-angle">35°</output></span>
+          <input id="tuning-max-angle" data-tuning="maxAngle" type="range" min="10" max="45" step="1" value="35">
           <span class="tuning-range"><span>10°</span><span>45°</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Reducción de ángulo a velocidad punta <output id="tuning-high-speed-value" for="tuning-high-speed">65 %</output></span>
-          <input id="tuning-high-speed" data-tuning="highSpeedReduction" type="range" min="0" max="90" step="1" value="65">
+          <span class="tuning-label">Reducción de ángulo a velocidad punta <output id="tuning-high-speed-value" for="tuning-high-speed">90 %</output></span>
+          <input id="tuning-high-speed" data-tuning="highSpeedReduction" type="range" min="0" max="90" step="1" value="90">
           <span class="tuning-range"><span>0 %</span><span>90 %</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Respuesta al girar <output id="tuning-response-value" for="tuning-response">150°/s</output></span>
-          <input id="tuning-response" data-tuning="steeringResponse" type="range" min="30" max="360" step="5" value="150">
+          <span class="tuning-label">Respuesta al girar <output id="tuning-response-value" for="tuning-response">90°/s</output></span>
+          <input id="tuning-response" data-tuning="steeringResponse" type="range" min="30" max="360" step="5" value="90">
           <span class="tuning-range"><span>30°/s</span><span>360°/s</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Velocidad al centrar ruedas <output id="tuning-return-value" for="tuning-return">180°/s</output></span>
-          <input id="tuning-return" data-tuning="wheelReturnRate" type="range" min="30" max="360" step="5" value="180">
+          <span class="tuning-label">Velocidad al centrar ruedas <output id="tuning-return-value" for="tuning-return">140°/s</output></span>
+          <input id="tuning-return" data-tuning="wheelReturnRate" type="range" min="30" max="360" step="5" value="140">
           <span class="tuning-range"><span>30°/s</span><span>360°/s</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Inicio de pérdida por giro <output id="tuning-threshold-value" for="tuning-threshold">50 km/h</output></span>
-          <input id="tuning-threshold" data-tuning="corneringThreshold" type="range" min="0" max="120" step="1" value="50">
+          <span class="tuning-label">Inicio de pérdida por giro <output id="tuning-threshold-value" for="tuning-threshold">30 km/h</output></span>
+          <input id="tuning-threshold" data-tuning="corneringThreshold" type="range" min="0" max="120" step="1" value="30">
           <span class="tuning-range"><span>0 km/h</span><span>120 km/h</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Frenado con giro máximo <output id="tuning-braking-value" for="tuning-braking">18 m/s²</output></span>
-          <input id="tuning-braking" data-tuning="corneringDeceleration" type="range" min="0" max="30" step="0.5" value="18">
+          <span class="tuning-label">Frenado con giro máximo <output id="tuning-braking-value" for="tuning-braking">20 m/s²</output></span>
+          <input id="tuning-braking" data-tuning="corneringDeceleration" type="range" min="0" max="30" step="0.5" value="20">
           <span class="tuning-range"><span>0 m/s²</span><span>30 m/s²</span></span>
         </label>
       </div>

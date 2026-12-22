@@ -51,7 +51,7 @@ Estos controles sirven para probar combinaciones y leer los valores elegidos ant
 
 ## Vueltas, cronómetro y récords
 
-El cronómetro empieza al arrancar la etapa y la primera vuelta se mide desde la salida. Se registra una vuelta al cruzar la línea de salida/meta si el coche está sobre el asfalto, no está detenido contra el guardarraíl y atraviesa la línea en el sentido correcto. Un cruce fuera de pista, contra el muro o en sentido contrario no cuenta. Al terminar el número de vueltas configurado, la etapa se detiene y se muestra el mejor tiempo local.
+El cronómetro empieza al arrancar la etapa y la primera vuelta se mide desde la salida. Se registra una vuelta al cruzar físicamente la línea de salida/meta si el coche está sobre el asfalto, no está contra el guardarraíl y atraviesa la línea en el sentido correcto. Un cruce fuera de pista, contra el muro o en sentido contrario invalida la vuelta; se muestra el aviso correspondiente y el cronómetro empieza una nueva medición desde ese cruce, sin sumar una vuelta ni guardar un tiempo. Al terminar el número de vueltas válidas configurado, la etapa se detiene y se muestra el mejor tiempo local.
 
 El juego conserva las diez vueltas más rápidas del circuito en `localStorage` del navegador, ordenadas de menor a mayor tiempo. El almacenamiento es local a ese navegador y dispositivo; los tiempos no se envían a ningún servidor. **Borrar tiempos** elimina los récords locales de la pista actual, previa confirmación. Si el navegador no permite almacenamiento, los tiempos solo están disponibles durante la sesión.
 
@@ -60,11 +60,33 @@ El juego conserva las diez vueltas más rápidas del circuito en `localStorage` 
 - `games/racing_v1/index.html`: interfaz, controles y orden de carga de los archivos.
 - `games/racing_v1/styles.css`: presentación adaptable a escritorio y móvil.
 - `games/racing_v1/js/game.js`: escena 3D, coche, cámara, físicas, cronómetro, tabla local y sliders de ajuste.
+- `games/racing_v1/js/track-geometry.js`: muestreo compartido de la pista, agrupación de curvas y selección geométrica de pianos.
 - `games/racing_v1/js/vendor/three.min.js`: motor Three.js incluido localmente.
 - `games/racing_v1/js/vendor/THREE-LICENSE.txt`: licencia del motor.
 - `games/racing_v1/js/tracks/mountain-pass.js`: configuración del circuito Puerto del Lobo.
+- `games/racing_v1/assets/puerto-del-lobo.svg`: minimapa cenital generado desde la configuración del circuito.
 
 El trazado se define por separado del motor para poder añadir o modificar circuitos.
+
+### Regenerar el mapa cenital
+
+El minimapa usa la misma spline y el mismo cálculo de ubicación de pianos que el juego; su grosor se amplía ligeramente para que se distinga a escala reducida. Los tramos de una curva se unen cuando pertenecen al mismo lado y sus extremos se afinan en puntas triangulares de 2 m. Después de cambiar un circuito o la lógica geométrica, regenera su SVG desde la raíz del repositorio:
+
+```sh
+node scripts/render-rally-track.mjs
+```
+
+Por defecto, el comando lee Puerto del Lobo y actualiza `games/racing_v1/assets/puerto-del-lobo.svg`. También acepta la ruta del archivo de configuración y la ruta de salida:
+
+```sh
+node scripts/render-rally-track.mjs games/racing_v1/js/tracks/mountain-pass.js games/racing_v1/assets/puerto-del-lobo.svg
+```
+
+Las reglas geométricas de continuidad y estrechamiento de pianos se comprueban con:
+
+```sh
+node --test games/racing_v1/tests/track-geometry.test.cjs
+```
 
 ### Añadir otro circuito
 
