@@ -72,23 +72,22 @@ test("detects only a forward pass through the finite finish gate", () => {
   assert.equal(findForwardGateCrossing({ x: 7, z: -3 }, { x: 7, z: 3 }, center, tangent, 6), null);
 });
 
-test("invalid dirt crossings reset the split and do not contaminate the next lap", () => {
-  const invalid = resolveLapCrossing({
+test("counts a forward crossing even when the car is offroad", () => {
+  const firstLap = resolveLapCrossing({
     lapStartedAt: 10,
     crossingTime: 42,
     onRoad: false,
     blockedByWall: false,
     headingDot: 1
   });
-  assert.equal(invalid.valid, false);
-  assert.equal(invalid.lapTime, null);
-  assert.equal(invalid.nextLapStartedAt, 42);
-  assert.equal(invalid.warning, "VUELTA INVALIDADA · LÍMITES DE PISTA");
+  assert.equal(firstLap.valid, true);
+  assert.equal(firstLap.lapTime, 32);
+  assert.equal(firstLap.nextLapStartedAt, 42);
+  assert.equal(firstLap.warning, null);
 
   const nextLap = resolveLapCrossing({
-    lapStartedAt: invalid.nextLapStartedAt,
+    lapStartedAt: firstLap.nextLapStartedAt,
     crossingTime: 66,
-    onRoad: true,
     blockedByWall: false,
     headingDot: 1
   });

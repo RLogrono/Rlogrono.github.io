@@ -51,7 +51,7 @@ Estos controles sirven para probar combinaciones y leer los valores elegidos ant
 
 ## Vueltas, cronómetro y récords
 
-El cronómetro empieza al arrancar la etapa y la primera vuelta se mide desde la salida. Se registra una vuelta al cruzar físicamente la línea de salida/meta si el coche está sobre el asfalto, no está contra el guardarraíl y atraviesa la línea en el sentido correcto. Un cruce fuera de pista, contra el muro o en sentido contrario invalida la vuelta; se muestra el aviso correspondiente y el cronómetro empieza una nueva medición desde ese cruce, sin sumar una vuelta ni guardar un tiempo. Al terminar el número de vueltas válidas configurado, la etapa se detiene y se muestra el mejor tiempo local.
+El cronómetro empieza al arrancar la etapa y la primera vuelta se mide desde la salida. Se registra una vuelta al cruzar físicamente la línea de salida/meta, también si el coche pasa por tierra, siempre que no esté bloqueado contra el guardarraíl y cruce en el sentido correcto. Si el coche cruza mientras está bloqueado por el muro o en sentido contrario, la vuelta se invalida, se muestra el aviso correspondiente y el cronómetro empieza una nueva medición desde ese cruce. Al terminar el número de vueltas válidas configurado, la etapa se detiene y se muestra el mejor tiempo local.
 
 El juego conserva las diez vueltas más rápidas del circuito en `localStorage` del navegador, ordenadas de menor a mayor tiempo. El almacenamiento es local a ese navegador y dispositivo; los tiempos no se envían a ningún servidor. **Borrar tiempos** elimina los récords locales de la pista actual, previa confirmación. Si el navegador no permite almacenamiento, los tiempos solo están disponibles durante la sesión.
 

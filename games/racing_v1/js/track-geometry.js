@@ -49,14 +49,12 @@
     return Math.max(0, Math.min(1, value));
   }
 
-  function resolveLapCrossing({ lapStartedAt, crossingTime, onRoad, blockedByWall, headingDot }) {
-    const warning = !onRoad
-      ? "VUELTA INVALIDADA · LÍMITES DE PISTA"
-      : blockedByWall
-        ? "VUELTA INVALIDADA · MURO"
-        : headingDot <= 0.5
-          ? "VUELTA INVALIDADA · SENTIDO"
-          : null;
+  function resolveLapCrossing({ lapStartedAt, crossingTime, blockedByWall, headingDot }) {
+    const warning = blockedByWall
+      ? "VUELTA INVALIDADA · MURO"
+      : headingDot <= 0.5
+        ? "VUELTA INVALIDADA · SENTIDO"
+        : null;
 
     return {
       valid: warning === null,
