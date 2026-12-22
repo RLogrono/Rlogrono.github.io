@@ -2,147 +2,25 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111715">
-  <meta name="description" content="Rally de navegador: una carretera de montaña, un Ibiza de rally y tus mejores vueltas.">
-  <title>Rally de montaña — Rally Club</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="js/vendor/three.min.js"></script>
-  <script defer src="js/tracks/mountain-pass.js"></script>
-  <script defer src="js/game.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Aplicaciones</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/script.js" defer></script>
 </head>
 <body>
-  <main class="game-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Rally Club">
-        <span class="brand-mark" aria-hidden="true">RC</span>
-        <span>RALLY<span class="brand-light">CLUB</span></span>
-      </a>
-      <div class="event-label"><span class="live-dot"></span> ETAPA DE MONTAÑA <span class="event-divider">/</span> <span id="track-name">PUERTO DEL LOBO</span></div>
-      <span class="build-tag">BETA <b>01</b></span>
+  <main class="page" data-catalog="root" data-catalog-url="./catalog.json">
+    <header class="page-header">
+      <p class="eyebrow">Rlogrono.github.io</p>
+      <h1>Aplicaciones</h1>
+      <p class="intro">Un espacio para proyectos y juegos.</p>
     </header>
-
-    <section class="race-layout" aria-label="Juego de carreras">
-      <div class="race-column">
-        <div class="track-meta">
-          <div class="track-title">
-            <span class="eyebrow"><span id="stage-number">01</span> — TRAMO CRONOMETRADO</span>
-            <h1 id="track-title">PUERTO<br><span>DEL LOBO</span></h1>
-          </div>
-          <div class="track-details">
-            <span id="track-location">SIERRA DE GUADARRAMA · ESPAÑA</span>
-            <span id="track-distance">0.9 KM <i></i> ASFALTO</span>
-          </div>
-        </div>
-
-        <div class="viewport" id="viewport">
-          <canvas id="game-canvas" aria-label="Vista 3D de conducción en tercera persona"></canvas>
-          <div class="viewport-vignette" aria-hidden="true"></div>
-          <div class="hud">
-            <div class="hud-left">
-              <div class="hud-chip"><span class="hud-label">VUELTA</span><strong id="lap-number">— / 3</strong></div>
-              <div class="hud-chip timer-chip"><span class="hud-label">TIEMPO</span><strong id="lap-time">00:00.000</strong></div>
-            </div>
-            <div class="hud-right">
-              <div class="speed-readout"><strong id="speed">0</strong><span>KM/H</span></div>
-              <div class="gear-readout" id="gear">N</div>
-            </div>
-            <div class="race-progress"><span id="progress-bar"></span></div>
-            <div id="run-status" class="run-status"><span></span>LISTO EN LA SALIDA</div>
-          </div>
-          <div id="start-screen" class="screen-overlay">
-            <div class="start-card">
-              <span class="eyebrow"><span class="live-dot"></span> DESAFÍO DE CONTRARRELOJ</span>
-              <h2>¿LISTO PARA<br><span>EL TRAMO?</span></h2>
-              <p>Un toque breve ya mueve las ruedas; mantén una dirección para girar más. A mayor velocidad, menor es el ángulo máximo y las curvas rápidas reducen velocidad.</p>
-              <button id="start-button" class="start-button" type="button"><span>ARRANCAR MOTOR</span><b aria-hidden="true">↗</b></button>
-              <div class="key-hints"><span><kbd>←</kbd> <kbd>→</kbd> GIRAR</span><i></i><span><kbd>↓</kbd> FRENAR</span></div>
-            </div>
-            <div class="start-caption">IBIZA RALLY · GRAVEL SPEC 01</div>
-          </div>
-          <div class="mobile-controls" aria-label="Controles táctiles">
-            <button type="button" class="control-button steer-button" data-control="left" aria-label="Girar a la izquierda">↶</button>
-            <button type="button" class="control-button brake-button" data-control="brake" aria-label="Frenar"><span>FRENO</span></button>
-            <button type="button" class="control-button steer-button" data-control="right" aria-label="Girar a la derecha">↷</button>
-          </div>
-          <div id="toast" class="toast" aria-live="polite"></div>
-        </div>
-
-        <div class="below-viewport">
-          <div class="car-id"><span class="car-dot"></span><span>IBIZA RALLY</span><span class="separator">·</span><span>GRAVEL SPEC 01</span></div>
-          <div class="camera-note"><span class="camera-icon" aria-hidden="true">◉</span> CÁMARA DINÁMICA</div>
-        </div>
-      </div>
-
-      <aside class="timing-panel">
-        <div class="panel-heading">
-          <div><span class="eyebrow">TU GARAJE</span><h2>TIEMPOS</h2></div>
-          <span class="record-badge"><span aria-hidden="true">✦</span> PERSONAL</span>
-        </div>
-        <div class="record-card">
-          <div class="record-label"><span>MEJOR VUELTA</span><span class="record-icon" aria-hidden="true">↗</span></div>
-          <div class="record-time" id="best-time">--:--.---</div>
-          <div class="record-foot"><span>EN ESTE CIRCUITO</span><span id="best-date">AÚN SIN REGISTRO</span></div>
-        </div>
-        <div class="leaderboard-heading"><h3>TOP 10</h3><span>MEJORES VUELTAS</span></div>
-        <ol id="leaderboard" class="leaderboard" aria-label="Las diez mejores vueltas"></ol>
-        <div class="panel-footer">
-          <div class="local-save"><span class="save-icon">↳</span><span>GUARDADO EN ESTE DISPOSITIVO</span></div>
-          <button id="clear-times" class="clear-button" type="button">BORRAR TIEMPOS</button>
-        </div>
-      </aside>
+    <section aria-labelledby="apps-title">
+      <h2 id="apps-title" class="section-title">Explorar</h2>
+      <ul class="app-list" data-app-list aria-live="polite">
+        <li class="status">Cargando aplicaciones…</li>
+      </ul>
     </section>
-
-    <section class="steering-tuning" aria-labelledby="steering-tuning-title">
-      <div class="tuning-heading">
-        <div>
-          <span class="eyebrow">AJUSTES EN TIEMPO REAL</span>
-          <h2 id="steering-tuning-title">DIRECCIÓN Y CURVAS</h2>
-        </div>
-        <button id="reset-tuning" class="tuning-reset" type="button">RESTABLECER</button>
-      </div>
-      <div class="tuning-grid">
-        <label class="tuning-control">
-          <span class="tuning-label">Ángulo máximo a baja velocidad <output id="tuning-max-angle-value" for="tuning-max-angle">30°</output></span>
-          <input id="tuning-max-angle" data-tuning="maxAngle" type="range" min="10" max="45" step="1" value="30">
-          <span class="tuning-range"><span>10°</span><span>45°</span></span>
-        </label>
-        <label class="tuning-control">
-          <span class="tuning-label">Reducción de ángulo a velocidad punta <output id="tuning-high-speed-value" for="tuning-high-speed">65 %</output></span>
-          <input id="tuning-high-speed" data-tuning="highSpeedReduction" type="range" min="0" max="90" step="1" value="65">
-          <span class="tuning-range"><span>0 %</span><span>90 %</span></span>
-        </label>
-        <label class="tuning-control">
-          <span class="tuning-label">Respuesta al girar <output id="tuning-response-value" for="tuning-response">150°/s</output></span>
-          <input id="tuning-response" data-tuning="steeringResponse" type="range" min="30" max="360" step="5" value="150">
-          <span class="tuning-range"><span>30°/s</span><span>360°/s</span></span>
-        </label>
-        <label class="tuning-control">
-          <span class="tuning-label">Velocidad al centrar ruedas <output id="tuning-return-value" for="tuning-return">180°/s</output></span>
-          <input id="tuning-return" data-tuning="wheelReturnRate" type="range" min="30" max="360" step="5" value="180">
-          <span class="tuning-range"><span>30°/s</span><span>360°/s</span></span>
-        </label>
-        <label class="tuning-control">
-          <span class="tuning-label">Inicio de pérdida por giro <output id="tuning-threshold-value" for="tuning-threshold">50 km/h</output></span>
-          <input id="tuning-threshold" data-tuning="corneringThreshold" type="range" min="0" max="120" step="1" value="50">
-          <span class="tuning-range"><span>0 km/h</span><span>120 km/h</span></span>
-        </label>
-        <label class="tuning-control">
-          <span class="tuning-label">Frenado con giro máximo <output id="tuning-braking-value" for="tuning-braking">18 m/s²</output></span>
-          <input id="tuning-braking" data-tuning="corneringDeceleration" type="range" min="0" max="30" step="0.5" value="18">
-          <span class="tuning-range"><span>0 m/s²</span><span>30 m/s²</span></span>
-        </label>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <span>RALLY CLUB <span class="footer-muted">— SUBE EL RITMO, NO EL POLVO</span></span>
-      <span class="footer-controls"><kbd>←</kbd><kbd>→</kbd> GIRAR <span class="footer-gap"></span><kbd>↓</kbd> FRENAR <span class="footer-gap"></span><kbd>R</kbd> REINICIAR</span>
-    </footer>
   </main>
-  <noscript>Este juego necesita JavaScript para funcionar.</noscript>
 </body>
 </html>

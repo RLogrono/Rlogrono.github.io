@@ -31,6 +31,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Generate application catalog
+        run: node scripts/generate-catalog.mjs
+
       - name: Validate HTML files
         run: |
           echo "✓ Validando archivos HTML..."
@@ -49,7 +52,7 @@ jobs:
       - name: Verify required files
         run: |
           echo "📋 Verificando archivos requeridos..."
-          files=("index.html" "css/styles.css" "js/script.js" "bornco.jpg")
+          files=("index.html" "catalog.json" "css/styles.css" "js/script.js" "profile/index.html" "games/index.html" "games/bounce_ball/index.html")
           
           for file in "${files[@]}"; do
             if [ -f "$file" ]; then
