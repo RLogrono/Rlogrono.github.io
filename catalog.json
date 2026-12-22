@@ -1,0 +1,15 @@
+{
+  "apps": [
+    {
+      "slug": "games"
+    },
+    {
+      "slug": "profile"
+    }
+  ],
+  "games": [
+    {
+      "slug": "bounce_ball"
+    }
+  ]
+}
