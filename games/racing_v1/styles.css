@@ -13,6 +13,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; background: #101411; }
+html.is-fullscreen-fallback { overflow: hidden; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -49,6 +50,11 @@ button { font: inherit; }
 .track-details span:last-child { color: #727c70; }
 .track-details i { display: inline-block; width: 3px; height: 3px; margin: 0 5px 2px; border-radius: 50%; background: var(--accent); }
 .viewport { position: relative; height: clamp(390px, 48vw, 602px); min-height: 380px; overflow: hidden; background: #82934e; isolation: isolate; }
+.viewport:fullscreen, .viewport:-webkit-full-screen { width: 100vw; height: 100vh; min-height: 0; max-height: none; margin: 0; }
+.viewport.is-fullscreen-fallback { position: fixed; z-index: 9999; inset: 0; width: 100vw; height: 100vh; min-height: 0; max-height: none; margin: 0; }
+@supports (height: 100dvh) {
+  .viewport:fullscreen, .viewport:-webkit-full-screen, .viewport.is-fullscreen-fallback { height: 100dvh; }
+}
 #game-canvas { display: block; width: 100%; height: 100%; }
 .viewport-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, #0b100d38 0%, transparent 22%, transparent 73%, #09100d30 100%), linear-gradient(90deg, #0b100d16, transparent 14%, transparent 86%, #0b100d16); }
 .hud { position: absolute; z-index: 2; inset: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 21px; pointer-events: none; text-shadow: 0 2px 8px #000b; }
@@ -84,6 +90,10 @@ button { font: inherit; }
 kbd { display: inline-grid; min-width: 20px; height: 19px; place-items: center; margin-right: 2px; border: 1px solid #ffffff60; border-radius: 2px; color: #fff; font: 10px var(--mono); }
 .start-caption { position: absolute; left: 21px; bottom: 17px; color: #ffffffae; font: 9px var(--mono); letter-spacing: .13em; }
 .mobile-controls { display: none; position: absolute; z-index: 3; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: space-between; align-items: end; padding: 0 15px; pointer-events: none; }
+.game-actions { position: absolute; z-index: 5; right: 16px; bottom: 16px; display: flex; gap: 7px; }
+.game-action { min-height: 35px; padding: 0 9px; border: 1px solid #ffffff72; color: white; background: #101811b8; backdrop-filter: blur(7px); cursor: pointer; font: 8px var(--mono); letter-spacing: .06em; touch-action: manipulation; }
+.game-action:hover, .game-action[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.game-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .control-button { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #ffffff72; border-radius: 50%; color: white; background: #10181191; backdrop-filter: blur(7px); pointer-events: auto; touch-action: none; user-select: none; }
 .steer-button { font-size: 27px; }
 .brake-button { width: 64px; height: 64px; color: #fff; border-color: #ffba867c; background: #5b332b9c; }
@@ -167,7 +177,6 @@ kbd { display: inline-grid; min-width: 20px; height: 19px; place-items: center; 
   .viewport { height: min(68vh, 590px); min-height: 400px; margin: 0 -16px; }
   .start-card { padding: 24px; }
   .start-card h2 { font-size: 42px; }
-  .mobile-controls { display: flex; }
   .timing-panel { min-height: 320px; padding: 18px; }
   .panel-heading h2 { font-size: 23px; }
   .record-time { font-size: 31px; }
@@ -178,6 +187,23 @@ kbd { display: inline-grid; min-width: 20px; height: 19px; place-items: center; 
   .steering-tuning { padding: 18px; }
   .footer { min-height: 46px; font-size: 8px; }
   .footer-muted { display: none; }
+}
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  .viewport {
+    --steer-control-size: clamp(58px, min(17vw, 14vh), 112px);
+    --brake-control-size: clamp(64px, min(19vw, 15vh), 124px);
+  }
+  .mobile-controls { display: flex; }
+  .control-button { width: var(--steer-control-size); height: var(--steer-control-size); }
+  .steer-button { font-size: clamp(27px, min(6vw, 5vh), 46px); }
+  .brake-button { width: var(--brake-control-size); height: var(--brake-control-size); }
+  .brake-button span { font-size: clamp(9px, min(2.4vw, 2vh), 16px); }
+  .game-actions { bottom: calc(var(--brake-control-size) + max(14px, env(safe-area-inset-bottom)) + 12px); }
+  .game-action {
+    min-height: clamp(40px, min(6vw, 7vh), 58px);
+    padding: 0 clamp(9px, min(1.8vw, 2vh), 18px);
+    font-size: clamp(8px, min(1.3vw, 1.8vh), 12px);
+  }
 }
 @media (max-width: 420px) {
   .game-shell { padding: 0 12px; }

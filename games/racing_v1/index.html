@@ -64,10 +64,14 @@
             </div>
             <div class="start-caption">IBIZA RALLY · GRAVEL SPEC 01</div>
           </div>
-          <div class="mobile-controls" aria-label="Controles táctiles">
+          <div class="mobile-controls" role="group" aria-label="Controles táctiles">
             <button type="button" class="control-button steer-button" data-control="left" aria-label="Girar a la izquierda">↶</button>
             <button type="button" class="control-button brake-button" data-control="brake" aria-label="Frenar"><span>FRENO</span></button>
             <button type="button" class="control-button steer-button" data-control="right" aria-label="Girar a la derecha">↷</button>
+          </div>
+          <div class="game-actions" role="group" aria-label="Opciones del juego">
+            <button id="restart-run" class="game-action" type="button" aria-label="Reiniciar partida">↻ <span>REINICIAR</span></button>
+            <button id="fullscreen-toggle" class="game-action" type="button" aria-label="Activar pantalla completa" aria-pressed="false">⛶ <span>PANTALLA COMPLETA</span></button>
           </div>
           <div id="toast" class="toast" role="status" aria-live="assertive"></div>
         </div>
@@ -111,8 +115,8 @@
       </div>
       <div class="tuning-grid">
         <label class="tuning-control">
-          <span class="tuning-label">Ángulo máximo a baja velocidad <output id="tuning-max-angle-value" for="tuning-max-angle">35°</output></span>
-          <input id="tuning-max-angle" data-tuning="maxAngle" type="range" min="10" max="45" step="1" value="35">
+          <span class="tuning-label">Ángulo máximo a baja velocidad <output id="tuning-max-angle-value" for="tuning-max-angle">20°</output></span>
+          <input id="tuning-max-angle" data-tuning="maxAngle" type="range" min="10" max="45" step="1" value="20">
           <span class="tuning-range"><span>10°</span><span>45°</span></span>
         </label>
         <label class="tuning-control">
@@ -131,8 +135,8 @@
           <span class="tuning-range"><span>30°/s</span><span>360°/s</span></span>
         </label>
         <label class="tuning-control">
-          <span class="tuning-label">Inicio de pérdida por giro <output id="tuning-threshold-value" for="tuning-threshold">30 km/h</output></span>
-          <input id="tuning-threshold" data-tuning="corneringThreshold" type="range" min="0" max="120" step="1" value="30">
+          <span class="tuning-label">Inicio de pérdida por giro <output id="tuning-threshold-value" for="tuning-threshold">50 km/h</output></span>
+          <input id="tuning-threshold" data-tuning="corneringThreshold" type="range" min="0" max="120" step="1" value="50">
           <span class="tuning-range"><span>0 km/h</span><span>120 km/h</span></span>
         </label>
         <label class="tuning-control">

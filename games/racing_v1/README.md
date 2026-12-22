@@ -16,7 +16,8 @@ Completa las vueltas del tramo lo más rápido posible. El primer circuito tiene
 - **↓**, **S** o **espacio**: frenar. El coche acelera automáticamente cuando no estás frenando.
 - **R**: volver a la salida mientras la etapa está en curso o una vez completada.
 - **Enter** o **espacio**: arrancar desde la pantalla inicial o comenzar otra pasada desde la pantalla de finalización. Durante la carrera, espacio frena.
-- En pantallas táctiles, usa los botones de dirección y freno sobre la vista del circuito.
+- En pantallas táctiles, usa los botones de dirección y freno sobre la vista del circuito; su tamaño se adapta al espacio disponible. También puedes reiniciar con **Reiniciar** sin borrar los récords.
+- **Pantalla completa** amplía solo la vista del circuito, incluidos el HUD y los controles; pulsa **Esc** para salir.
 
 La cámara sigue al coche desde atrás en tercera persona con suavizado. Las ruedas delanteras giran con la dirección y las cuatro ruedas rotan visualmente al avanzar.
 
@@ -40,12 +41,12 @@ El panel **Dirección y curvas**, bajo el juego, cambia la física inmediatament
 
 | Parámetro | Inicial | Intervalo del slider | Efecto |
 |---|---:|---:|---|
-| Ángulo máximo a baja velocidad | 30° | 10–45° | Ángulo máximo de las ruedas antes de aplicar la reducción por velocidad. |
-| Reducción de ángulo a velocidad punta | 65 % | 0–90 % | Porcentaje del ángulo máximo que se resta al alcanzar el límite de velocidad de la pista. |
-| Respuesta al girar | 150°/s | 30–360°/s | Rapidez con la que las ruedas se orientan al mantener la dirección. |
-| Velocidad al centrar ruedas | 180°/s | 30–360°/s | Rapidez con la que las ruedas vuelven al centro al soltar la dirección. |
+| Ángulo máximo a baja velocidad | 20° | 10–45° | Ángulo máximo de las ruedas antes de aplicar la reducción por velocidad. |
+| Reducción de ángulo a velocidad punta | 90 % | 0–90 % | Porcentaje del ángulo máximo que se resta al alcanzar el límite de velocidad de la pista. |
+| Respuesta al girar | 90°/s | 30–360°/s | Rapidez con la que las ruedas se orientan al mantener la dirección. |
+| Velocidad al centrar ruedas | 140°/s | 30–360°/s | Rapidez con la que las ruedas vuelven al centro al soltar la dirección. |
 | Inicio de pérdida por giro | 50 km/h | 0–120 km/h | Velocidad por debajo de la cual girar no añade desaceleración. |
-| Frenado con giro máximo | 18 m/s² | 0–30 m/s² | Desaceleración adicional máxima por giro; se alcanza con el ángulo máximo al límite de velocidad de la pista. |
+| Frenado con giro máximo | 20 m/s² | 0–30 m/s² | Desaceleración adicional máxima por giro; se alcanza con el ángulo máximo al límite de velocidad de la pista. |
 
 Estos controles sirven para probar combinaciones y leer los valores elegidos antes de fijarlos en el código. Para hacer permanentes unos valores, tras probarlos se deben trasladar a los valores iniciales de `TUNING_DEFAULTS` en `games/racing_v1/js/game.js`.
 

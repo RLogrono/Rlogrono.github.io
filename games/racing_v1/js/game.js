@@ -24,6 +24,8 @@
     status: document.getElementById("run-status"),
     overlay: document.getElementById("start-screen"),
     start: document.getElementById("start-button"),
+    restart: document.getElementById("restart-run"),
+    fullscreen: document.getElementById("fullscreen-toggle"),
     startTitle: document.querySelector(".start-card h2"),
     startDescription: document.querySelector(".start-card p"),
     toast: document.getElementById("toast"),
@@ -55,11 +57,11 @@
     maxFrameSeconds: 0.04
   });
   const TUNING_DEFAULTS = Object.freeze({
-    maxAngle: 35,
+    maxAngle: 20,
     highSpeedReduction: 90,
     steeringResponse: 90,
     wheelReturnRate: 140,
-    corneringThreshold: 30,
+    corneringThreshold: 50,
     corneringDeceleration: 20
   });
   const tuning = { ...TUNING_DEFAULTS };
@@ -642,9 +644,9 @@
     elapsedTime = 0;
     lapStartedAt = 0;
     completedLaps = 0;
-    input.left = false;
-    input.right = false;
-    input.brake = false;
+    setControl("left", false);
+    setControl("right", false);
+    setControl("brake", false);
     placeCarAtStart();
     ui.overlay.classList.add("is-hidden");
     ui.lap.textContent = `1 / ${track.laps}`;
@@ -660,6 +662,9 @@
     elapsedTime = 0;
     lapStartedAt = 0;
     completedLaps = 0;
+    setControl("left", false);
+    setControl("right", false);
+    setControl("brake", false);
     placeCarAtStart();
     ui.startTitle.innerHTML = `¿LISTO PARA<br><span>EL TRAMO?</span>`;
     ui.startDescription.textContent = "Un toque breve ya mueve las ruedas; mantén una dirección para girar más. A mayor velocidad, menor es el ángulo máximo y las curvas rápidas reducen velocidad.";
@@ -889,10 +894,61 @@
     document.querySelectorAll(`[data-control="${control}"]`).forEach(button => button.classList.toggle("is-pressed", pressed));
   }
 
+  function updateFullscreenButton() {
+    const active = document.fullscreenElement === viewport || viewport.classList.contains("is-fullscreen-fallback");
+    ui.fullscreen.setAttribute("aria-label", active ? "Salir de pantalla completa" : "Activar pantalla completa");
+    ui.fullscreen.setAttribute("aria-pressed", String(active));
+    ui.fullscreen.querySelector("span").textContent = active ? "SALIR" : "PANTALLA COMPLETA";
+  }
+
+  function activateFullscreenFallback(message) {
+    viewport.classList.add("is-fullscreen-fallback");
+    document.documentElement.classList.add("is-fullscreen-fallback");
+    updateFullscreenButton();
+    resize();
+    if (message) showToast(message, { warning: true });
+  }
+
+  async function toggleFullscreen() {
+    if (document.fullscreenElement === viewport) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        showToast("NO SE PUDO SALIR DE PANTALLA COMPLETA", { warning: true });
+      }
+      return;
+    }
+
+    if (viewport.classList.contains("is-fullscreen-fallback")) {
+      viewport.classList.remove("is-fullscreen-fallback");
+      document.documentElement.classList.remove("is-fullscreen-fallback");
+      updateFullscreenButton();
+      resize();
+      return;
+    }
+
+    if (typeof viewport.requestFullscreen !== "function") {
+      activateFullscreenFallback("PANTALLA COMPLETA DEL NAVEGADOR NO DISPONIBLE; VISTA AMPLIADA ACTIVADA");
+      return;
+    }
+
+    try {
+      await viewport.requestFullscreen();
+    } catch {
+      activateFullscreenFallback("EL NAVEGADOR RECHAZÓ PANTALLA COMPLETA; VISTA AMPLIADA ACTIVADA");
+    }
+  }
+
   window.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
     if (event.target instanceof HTMLInputElement && event.target.type === "range") return;
     if (["arrowleft", "arrowright", "arrowdown", " ", "a", "d", "s", "r"].includes(key)) event.preventDefault();
+    if (key === "escape" && viewport.classList.contains("is-fullscreen-fallback")) {
+      viewport.classList.remove("is-fullscreen-fallback");
+      document.documentElement.classList.remove("is-fullscreen-fallback");
+      updateFullscreenButton();
+      resize();
+    }
     if (key === "arrowleft" || key === "a") setControl("left", true);
     if (key === "arrowright" || key === "d") setControl("right", true);
     if (key === "arrowdown" || key === " " || key === "s") setControl("brake", true);
@@ -923,6 +979,12 @@
     button.addEventListener("lostpointercapture", release);
   });
   ui.start.addEventListener("click", beginRun);
+  ui.restart.addEventListener("click", resetToStart);
+  ui.fullscreen.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    updateFullscreenButton();
+    resize();
+  });
   ui.clear.addEventListener("click", () => {
     if (!window.confirm("¿Borrar las diez mejores vueltas guardadas en este dispositivo?")) return;
     times = [];
