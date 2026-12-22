@@ -10,6 +10,9 @@
   "games": [
     {
       "slug": "bounce_ball"
+    },
+    {
+      "slug": "racing_v1"
     }
   ]
 }

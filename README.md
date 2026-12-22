@@ -10,3 +10,5 @@ Web estática con un selector de aplicaciones en la raíz y una colección de ju
 - El catálogo se genera automáticamente durante el despliegue de GitHub Pages. Para actualizarlo en una vista local, ejecuta `node scripts/generate-catalog.mjs` desde la raíz.
 
 Las páginas pueden compartir los estilos de `css/styles.css` y el comportamiento del selector de `js/script.js`.
+
+El juego de vueltas cronometradas está en [`games/racing_v1/`](games/racing_v1/) y aparece automáticamente en el catálogo de Games porque su carpeta incluye un `index.html`.
