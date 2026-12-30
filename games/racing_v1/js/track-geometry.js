@@ -45,16 +45,42 @@
     return { fraction, lateralOffset };
   }
 
+  function createCheckpointDistances(trackLength, checkpointCount = 20) {
+    if (!Number.isFinite(trackLength) || trackLength <= 0) {
+      throw new RangeError("La longitud del circuito debe ser positiva.");
+    }
+    if (!Number.isInteger(checkpointCount) || checkpointCount < 2) {
+      throw new RangeError("El circuito debe tener al menos dos checkpoints.");
+    }
+
+    return Array.from({ length: checkpointCount }, (_, index) => trackLength * index / checkpointCount);
+  }
+
+  function advanceCheckpoint(nextCheckpointIndex, crossedCheckpointIndex, checkpointCount) {
+    if (nextCheckpointIndex !== crossedCheckpointIndex) {
+      return { nextCheckpointIndex, lapComplete: false };
+    }
+    if (crossedCheckpointIndex === 0) {
+      return { nextCheckpointIndex: 1, lapComplete: true };
+    }
+    return {
+      nextCheckpointIndex: crossedCheckpointIndex + 1 < checkpointCount ? crossedCheckpointIndex + 1 : 0,
+      lapComplete: false
+    };
+  }
+
   function clampValue(value) {
     return Math.max(0, Math.min(1, value));
   }
 
-  function resolveLapCrossing({ lapStartedAt, crossingTime, blockedByWall, headingDot }) {
+  function resolveLapCrossing({ lapStartedAt, crossingTime, blockedByWall, headingDot, checkpointsComplete = true }) {
     const warning = blockedByWall
       ? "VUELTA INVALIDADA · MURO"
       : headingDot <= 0.5
         ? "VUELTA INVALIDADA · SENTIDO"
-        : null;
+        : !checkpointsComplete
+          ? "VUELTA NO VÁLIDA · FALTAN CHECKPOINTS"
+          : null;
 
     return {
       valid: warning === null,
@@ -274,6 +300,8 @@
   return Object.freeze({
     createTrackGeometry,
     findForwardGateCrossing,
+    createCheckpointDistances,
+    advanceCheckpoint,
     findCornerCurbSegments,
     resolveLapCrossing
   });

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-109.02 -91.16 221.38 181.25" role="img" aria-labelledby="track-title track-description">
   <title id="track-title">Puerto del Lobo — vista cenital</title>
-  <desc id="track-description">Trazado de Puerto del Lobo desde arriba, con calzada, bordes, pianos rojos y claros. El punto de control 1 marca la salida y meta; no hay checkpoints intermedios.</desc>
+  <desc id="track-description">Trazado de Puerto del Lobo desde arriba, con calzada, bordes, pianos rojos y claros. Para validar una vuelta hay que pasar por 20 checkpoints invisibles equidistantes, incluido el de salida y meta.</desc>
   <defs>
     <pattern id="map-grid" width="12" height="12" patternUnits="userSpaceOnUse">
       <path d="M12 0H0V12" fill="none" stroke="#ffffff" stroke-opacity=".025" stroke-width=".12"/>

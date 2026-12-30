@@ -112,6 +112,7 @@
   let timeOffroad = 0;
   let blockedByWall = false;
   let finishGateArmed = false;
+  let nextCheckpointIndex = 1;
   let toastTimer = 0;
   let lastFrame = 0;
   let storageAvailable = true;
@@ -145,6 +146,11 @@
   };
   const finishLinePoint = pointAt(0);
   const finishLineTangent = tangentAt(0);
+  const checkpointDistances = trackGeometry.createCheckpointDistances(trackLength);
+  const checkpointGates = checkpointDistances.map(distance => ({
+    point: pointAt(distance),
+    tangent: tangentAt(distance)
+  }));
   function makeNoiseTexture(base, seed, size = 256) {
     const textureCanvas = document.createElement("canvas");
     textureCanvas.width = size;
@@ -543,6 +549,7 @@
     timeOffroad = 0;
     blockedByWall = false;
     finishGateArmed = false;
+    nextCheckpointIndex = 1;
     speed = 0;
     camera.position.set(car.position.x - forward.x * SETTINGS.cameraBehind, SETTINGS.cameraHeight, car.position.z - forward.z * SETTINGS.cameraBehind);
     updateCamera(1);
@@ -813,6 +820,23 @@
 
     const updatedProgress = findProgress(car.position, expected, Math.max(7, speed * dt + 5));
     progressDistance = Math.max(progressDistance - 1.5, Math.min(expected + 2, updatedProgress));
+    if (nextCheckpointIndex > 0) {
+      const checkpoint = checkpointGates[nextCheckpointIndex];
+      const checkpointCrossing = trackGeometry.findForwardGateCrossing(
+        previousCarPosition,
+        car.position,
+        checkpoint.point,
+        checkpoint.tangent,
+        collisionLimit
+      );
+      if (checkpointCrossing) {
+        nextCheckpointIndex = trackGeometry.advanceCheckpoint(
+          nextCheckpointIndex,
+          nextCheckpointIndex,
+          checkpointGates.length
+        ).nextCheckpointIndex;
+      }
+    }
     const crossing = trackGeometry.findForwardGateCrossing(
       previousCarPosition,
       car.position,
@@ -823,15 +847,26 @@
     if (crossing && finishGateArmed) {
       finishGateArmed = false;
       const crossingTime = elapsedTime - dt + dt * crossing.fraction;
+      const finishCheckpoint = trackGeometry.advanceCheckpoint(
+        nextCheckpointIndex,
+        0,
+        checkpointGates.length
+      );
       const outcome = trackGeometry.resolveLapCrossing({
         lapStartedAt,
         crossingTime,
         blockedByWall,
-        headingDot: forward.x * finishLineTangent.x + forward.z * finishLineTangent.z
+        headingDot: forward.x * finishLineTangent.x + forward.z * finishLineTangent.z,
+        checkpointsComplete: finishCheckpoint.lapComplete
       });
       lapStartedAt = outcome.nextLapStartedAt;
-      if (outcome.valid) finishLap(outcome.lapTime, crossingTime);
-      else showToast(outcome.warning, { warning: true, duration: 5000 });
+      if (outcome.valid) {
+        nextCheckpointIndex = finishCheckpoint.nextCheckpointIndex;
+        finishLap(outcome.lapTime, crossingTime);
+      } else {
+        nextCheckpointIndex = 1;
+        showToast(outcome.warning, { warning: true, duration: 5000 });
+      }
     } else if (!finishGateArmed) {
       const distanceFromFinishLine = (car.position.x - finishLinePoint.x) * finishLineTangent.x
         + (car.position.z - finishLinePoint.z) * finishLineTangent.z;
