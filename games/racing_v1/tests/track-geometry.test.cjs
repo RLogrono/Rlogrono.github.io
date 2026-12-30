@@ -7,6 +7,8 @@ const THREE = require("../js/vendor/three.min.js");
 const {
   createTrackGeometry,
   findForwardGateCrossing,
+  createCheckpointDistances,
+  advanceCheckpoint,
   findCornerCurbSegments,
   resolveLapCrossing
 } = require("../js/track-geometry.js");
@@ -72,6 +74,35 @@ test("detects only a forward pass through the finite finish gate", () => {
   assert.equal(findForwardGateCrossing({ x: 7, z: -3 }, { x: 7, z: 3 }, center, tangent, 6), null);
 });
 
+test("places twenty checkpoints at equal distances around the dynamic track", () => {
+  const distances = createCheckpointDistances(trackLength);
+  assert.equal(distances.length, 20);
+  assert.equal(distances[0], 0);
+  assert.ok(Math.abs(distances[19] - trackLength * 19 / 20) < 1e-8);
+  for (let index = 1; index < distances.length; index++) {
+    assert.ok(Math.abs((distances[index] - distances[index - 1]) - trackLength / 20) < 1e-8);
+  }
+  assert.throws(() => createCheckpointDistances(0), RangeError);
+});
+
+test("requires checkpoints in order before accepting the finish line", () => {
+  let nextCheckpointIndex = 1;
+  assert.deepEqual(advanceCheckpoint(nextCheckpointIndex, 2, 20), {
+    nextCheckpointIndex: 1,
+    lapComplete: false
+  });
+  for (let index = 1; index < 20; index++) {
+    const crossing = advanceCheckpoint(nextCheckpointIndex, index, 20);
+    nextCheckpointIndex = crossing.nextCheckpointIndex;
+    assert.equal(crossing.lapComplete, false);
+  }
+  assert.equal(nextCheckpointIndex, 0);
+  assert.deepEqual(advanceCheckpoint(nextCheckpointIndex, 0, 20), {
+    nextCheckpointIndex: 1,
+    lapComplete: true
+  });
+});
+
 test("counts a forward crossing even when the car is offroad", () => {
   const firstLap = resolveLapCrossing({
     lapStartedAt: 10,
@@ -99,4 +130,14 @@ test("wall and bad-heading crossings remain invalid", () => {
   const crossing = { lapStartedAt: 1, crossingTime: 5, onRoad: true };
   assert.equal(resolveLapCrossing({ ...crossing, blockedByWall: true, headingDot: 1 }).warning, "VUELTA INVALIDADA · MURO");
   assert.equal(resolveLapCrossing({ ...crossing, blockedByWall: false, headingDot: 0.4 }).warning, "VUELTA INVALIDADA · SENTIDO");
+  const missingCheckpoints = resolveLapCrossing({
+    ...crossing,
+    blockedByWall: false,
+    headingDot: 1,
+    checkpointsComplete: false
+  });
+  assert.equal(missingCheckpoints.valid, false);
+  assert.equal(missingCheckpoints.lapTime, null);
+  assert.equal(missingCheckpoints.nextLapStartedAt, crossing.crossingTime);
+  assert.equal(missingCheckpoints.warning, "VUELTA NO VÁLIDA · FALTAN CHECKPOINTS");
 });
